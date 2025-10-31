@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Twiggy Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#071021;
+    --bg-2:#0b1624;
+    --card:#071827;
+    --muted:#95a6bd;
+    --accent1:#7c5cff;
+    --accent2:#42a5f5;
+    --glass: rgba(255,255,255,0.03);
+    --radius:14px;
+    --gap:18px;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 100%);
+    color:#e7f1ff;
+    padding:28px;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  /* CONTAINER */
+  .wrap{
+    max-width:1200px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns: 250px 1fr;
+    gap:var(--gap);
+    align-items:start;
+  }
+
+  /* SIDEBAR */
+  .sidebar{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:18px;
+    border-radius:var(--radius);
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    min-height:680px;
+  }
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  .logo{
+    width:50px;height:50px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent1),var(--accent2));
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:white;
+    box-shadow:0 8px 24px rgba(124,92,255,0.12);
+    font-size:18px;
+  }
+  .brand h1{font-size:16px;margin:0}
+  .muted{color:var(--muted);font-size:13px}
+
+  nav ul{list-style:none;padding:0;margin:12px 0 0 0}
+  nav li{margin:8px 0}
+  nav a{
+    display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;text-decoration:none;color:inherit;
+    transition:transform .12s, background .12s;
+  }
+  nav a:hover{background:var(--glass); transform:translateY(-3px)}
+  nav a.active{background:linear-gradient(90deg,var(--accent1),var(--accent2)); box-shadow:0 10px 30px rgba(124,92,255,0.12)}
+
+  .profile{
+    margin-top:20px; display:flex; gap:10px; align-items:center;
+  }
+  .profile img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+
+  /* MAIN */
+  .main{display:flex;flex-direction:column;gap:18px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .search{
+    background:var(--card); padding:10px 12px; border-radius:12px; display:flex; gap:8px; align-items:center; width:60%;
+    min-width:220px;
+  }
+  .search input{background:transparent;border:0;outline:none;color:inherit;width:100%}
+  .actions{display:flex;gap:10px;align-items:center}
+  .btn{
+    background:linear-gradient(90deg,var(--accent1),var(--accent2));
+    padding:10px 14px;border-radius:10px;border:0;color:white;font-weight:600;cursor:pointer;
+    box-shadow:0 8px 24px rgba(92,73,255,0.12);
+  }
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);box-shadow:none;color:inherit;padding:8px 12px}
+
+  /* HERO */
+  .hero{
+    background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:20px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:18px;
+  }
+  .hero .left h2{margin:0;font-size:20px}
+  .hero .left p{margin:6px 0 0;color:var(--muted)}
+  .hero img{width:180px;height:120px;object-fit:cover;border-radius:12px;box-shadow:0 10px 36px rgba(2,6,23,0.6)}
+
+  /* GRID */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:12px;border-radius:12px; min-height:150px; display:flex; flex-direction:column; gap:10px;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .card:hover{transform:translateY(-8px); box-shadow:0 20px 44px rgba(2,6,23,0.6)}
+  .thumb{height:110px;border-radius:10px;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .card h3{margin:0;font-size:15px}
+  .card p{margin:0;color:var(--muted);font-size:13px}
+  .card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+
+  /* small widgets */
+  .widgets{display:flex;gap:12px;flex-wrap:wrap}
+  .widget{flex:1;min-width:180px;padding:12px;border-radius:12px;background:var(--card)}
+
+  /* footer */
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+
+  /* RESPONSIVE */
+  @media (max-width:980px){
+    .wrap{grid-template-columns:1fr; padding-bottom:36px}
+    .sidebar{order:2;min-height:auto}
+    .main{order:1}
+    .hero{flex-direction:column;align-items:flex-start}
+    .search{width:100%}
+  }
+  /* small nicety for keyboard focus */
+  a:focus, button:focus, input:focus{outline:2px solid rgba(124,92,255,0.18); outline-offset:2px}
+</style>
+</head>
+<body>
+  <div class="wrap" role="application" aria-label="Twiggy dashboard">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" aria-labelledby="sidebar-title">
+      <div class="brand">
+        <div class="logo" aria-hidden> T</div>
+        <div>
+          <h1 id="sidebar-title" style="font-size:15px;margin:0">Twiggy</h1>
+          <div class="muted" style="margin-top:4px">clean dashboard kit</div>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation">
+        <ul>
+          <li><a href="#" class="active" data-key="dashboard">🏠 Dashboard</a></li>
+          <li><a href="#" data-key="items">📦 Items</a></li>
+          <li><a href="#" data-key="orders">🧾 Orders</a></li>
+          <li><a href="#" data-key="customers">👥 Customers</a></li>
+          <li><a href="#" data-key="reports">📊 Reports</a></li>
+          <li><a href="#" data-key="settings">⚙️ Settings</a></li>
+        </ul>
+      </nav>
+
+      <div class="profile" style="margin-top:18px">
+        <img src="WhatsApp Image 2025-10-30 at 19.11.36.jpeg" alt="Profile avatar">
+        <div>
+          <div style="font-weight:600">Pratham</div>
+          <div class="muted" style="font-size:13px">Creator</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="topbar" role="region" aria-label="Top bar">
+        <div class="search" role="search" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input id="searchInput" placeholder="Search cards, items or orders..." aria-label="Search input">
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="newBtn">New</button>
+          <button class="btn ghost" id="exportBtn">Export</button>
+        </div>
+      </div>
+
+      <section class="hero" aria-labelledby="welcome">
+        <div class="left">
+          <h2 id="welcome">Welcome back, Pratham 👋</h2>
+          <p class="muted">Overview of your Twiggy dashboard — quick glance at cards, items and actions.</p>
+          <div style="margin-top:12px;display:flex;gap:10px">
+            <button class="btn" id="createBtn">Create</button>
+            <button class="btn ghost" id="importBtn">Import</button>
+          </div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=60" alt="Hero image">
+      </section>
+
+      <div class="widgets" aria-live="polite">
+        <div class="widget">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700;font-size:22px">1,248</div>
+              <div class="muted" style="margin-top:6px">Active items</div>
+            </div>
+            <div class="muted" style="text-align:right">
+              <div style="font-weight:700">+8.1%</div>
+              <div style="font-size:12px">vs last week</div>
+            </div>
+          </div>
+        </div>
+        <div class="widget">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700;font-size:22px">342</div>
+              <div class="muted" style="margin-top:6px">New orders</div>
+            </div>
+            <div class="muted" style="text-align:right">
+              <div style="font-weight:700">-2.3%</div>
+              <div style="font-size:12px">vs last week</div>
+            </div>
+          </div>
+        </div>
+        <div class="widget">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700;font-size:22px">4.9</div>
+              <div class="muted" style="margin-top:6px">Avg rating</div>
+            </div>
+            <div class="muted" style="text-align:right">
+              <div style="font-weight:700">+0.2</div>
+              <div style="font-size:12px">this month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <h3 style="margin:0 0 10px 0">Featured cards</h3>
+        <div class="grid" id="cardsGrid">
+          <!-- 1 -->
+          <article class="card" data-title="Margherita Pizza">
+            <div class="thumb">
+              <img src="https://images.unsplash.com/photo-1601924582971-4d9b0b2f1a1f?w=800&q=60" alt="">
+            </div>
+            <h3>Margherita Pizza</h3>
+            <p class="muted">Classic wood-fired margherita • ₹199</p>
+            <div class="meta">
+              <div class="muted">In stock</div>
+              <button class="btn ghost btn-sm" onclick="toast('Added to favorites')">☆</button>
+            </div>
+          </article>
+
+          <!-- 2 -->
+          <article class="card" data-title="Smoky Burger">
+            <div class="thumb">
+              <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&q=60" alt="">
+            </div>
+            <h3>Smoky Burger</h3>
+            <p class="muted">Smoked patty with caramelized onions • ₹249</p>
+            <div class="meta">
+              <div class="muted">Low stock</div>
+              <button class="btn ghost btn-sm" onclick="toast('Order placed')">🛒</button>
+            </div>
+          </article>
+
+          <!-- 3 -->
+          <article class="card" data-title="Truffle Pasta">
+            <div class="thumb">
+              <img src="https://images.unsplash.com/photo-1543353071-873f17a7a088?w=800&q=60" alt="">
+            </div>
+            <h3>Truffle Pasta</h3>
+            <p class="muted">Creamy truffle & parmesan • ₹349</p>
+            <div class="meta">
+              <div class="muted">In stock</div>
+              <button class="btn ghost btn-sm" onclick="toast('Viewing')">👁️</button>
+            </div>
+          </article>
+
+          <!-- 4 -->
+          <article class="card" data-title="Chocolate Lava">
+            <div class="thumb">
+              <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=60" alt="">
+            </div>
+            <h3>Chocolate Lava</h3>
+            <p class="muted">Warm molten chocolate cake • ₹159</p>
+            <div class="meta">
+              <div class="muted">Out of stock</div>
+              <button class="btn ghost btn-sm" onclick="toast('Notify me set')">🔔</button>
+            </div>
+          </article>
+
+          <!-- 5 -->
+          <article class="card" data-title="Fresh Salad">
+            <div class="thumb">
+              <img src="https://images.unsplash.com/photo-1547149602-4f0b5e4f8b2c?w=800&q=60" alt="">
+            </div>
+            <h3>Fresh Salad</h3>
+            <p class="muted">Seasonal greens with lemon vinaigrette • ₹129</p>
+            <div class="meta">
+              <div class="muted">In stock</div>
+              <button class="btn ghost btn-sm" onclick="toast('Added to menu')">＋</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer>Twiggy • demo dashboard • replace images & text to customize</footer>
+    </main>
+  </div>
+
+  <!-- SMALL TOAST + SCRIPT -->
+  <div id="toast" role="status" aria-live="polite" style="position:fixed;right:20px;bottom:20px;padding:12px 16px;border-radius:10px;background:rgba(0,0,0,0.6);color:white;opacity:0;transform:translateY(8px);transition:all .28s;pointer-events:none">Message</div>
+
+  <script>
+    // Simple interactivity: sidebar active state, search filter, small toast
+    document.querySelectorAll('.sidebar nav a').forEach(a=>{
+      a.addEventListener('click', e=>{
+        document.querySelectorAll('.sidebar nav a').forEach(x=>x.classList.remove('active'));
+        a.classList.add('active');
+        e.preventDefault();
+      });
+    });
+
+    function toast(msg, ms=2000){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translateY(0)';
+      setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(8px)'; }, ms);
+    }
+
+    // Search cards by title
+    const searchInput = document.getElementById('searchInput');
+    const cards = Array.from(document.querySelectorAll('#cardsGrid .card'));
+    searchInput.addEventListener('input', ()=>{
+      const q = searchInput.value.trim().toLowerCase();
+      cards.forEach(card=>{
+        const title = card.getAttribute('data-title') || card.querySelector('h3').innerText;
+        if(!q || title.toLowerCase().includes(q)) card.style.display = '';
+        else card.style.display = 'none';
+      });
+    });
+
+    // Quick example actions
+    document.getElementById('newBtn').addEventListener('click', ()=>toast('Create new item'));
+    document.getElementById('exportBtn').addEventListener('click', ()=>toast('Export started'));
+    document.getElementById('createBtn').addEventListener('click', ()=>toast('Create flow opened'));
+    document.getElementById('importBtn').addEventListener('click', ()=>toast('Import started'));
+
+    // Accessibility: keyboard shortcut / quick nav (press / to focus search)
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === '/') { e.preventDefault(); searchInput.focus(); }
+      if(e.key === 'n' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); document.getElementById('newBtn').click(); }
+    });
+  </script>
+</body>
+</html>
